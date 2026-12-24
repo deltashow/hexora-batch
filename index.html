@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hexora Batch Stamp | أداة الختم الجماعي للصور</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- مكتبة ضغط الملفات ZIP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Hexora Batch Stamp</h1>
+        <p>معالجة وختم دفعات الصور (200+ صورة) محلياً داخل المتصفح</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="statusBadge" class="badge">جاهز للاستخدام</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- الشريط الجانبي للإعدادات -->
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>1. إعدادات اللوجو والشارة</h2>
+
+        <label class="field">
+          <span>نص الشارة</span>
+          <input type="text" id="badgeText" value="@Hexora Team" />
+        </label>
+
+        <label class="field">
+          <span>رفع لوجو مخصص (PNG/JPG)</span>
+          <input type="file" id="logoInput" accept="image/*" />
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="removeBlackBg" checked />
+          <span>إزالة الخلفية السوداء تلقائياً من اللوجو</span>
+        </label>
+
+        <label class="field">
+          <span>شفافية الشارة: <strong id="opacityVal">95%</strong></span>
+          <input type="range" id="badgeOpacity" min="30" max="100" value="95" />
+        </label>
+
+        <label class="field">
+          <span>حجم الشارة (للصور العرضية): <strong id="scaleLandscapeVal">22%</strong></span>
+          <input type="range" id="scaleLandscape" min="10" max="45" value="22" />
+        </label>
+
+        <label class="field">
+          <span>حجم الشارة (للصور الطولية): <strong id="scalePortraitVal">34%</strong></span>
+          <input type="range" id="scalePortrait" min="15" max="60" value="34" />
+        </label>
+
+        <label class="field">
+          <span>موضع الشارة</span>
+          <select id="badgePosition">
+            <option value="bottom-left">أسفل اليسار</option>
+            <option value="bottom-right">أسفل اليمين</option>
+            <option value="top-left">أعلى اليسار</option>
+            <option value="top-right">أعلى اليمين</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>2. رفع الصور والمعالجة</h2>
+        <label class="upload-btn" for="imagesInput">
+          اختر صورك (يدعم 200+ صورة)
+        </label>
+        <input type="file" id="imagesInput" accept="image/*" multiple hidden />
+
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-bar" id="progressBar"></div>
+          <span id="progressText">0 / 0</span>
+        </div>
+
+        <button id="processBtn" class="btn primary" disabled>
+          تطبيق الشارة على جميع الصور
+        </button>
+        <button id="downloadZipBtn" class="btn success" disabled>
+          تحميل الكل كملف ZIP
+        </button>
+        <button id="clearBtn" class="btn ghost" disabled>
+          مسح القائمة
+        </button>
+      </section>
+    </aside>
+
+    <!-- منطقة العرض والشبكة -->
+    <section class="workspace">
+      <div class="empty-state" id="emptyState">
+        <h3>ارفع صورك لبدء المعالجة</h3>
+        <p>الأداة تكيّف حجم الشارة تلقائياً حسب ما إذا كانت الصورة عرضية أو طولية أو مربعة، بدون رفع أي صور على سيرفر خارجي.</p>
+      </div>
+      <div class="grid" id="previewGrid"></div>
+    </section>
+  </main>
+
+  <!-- نافذة معاينة كبيرة -->
+  <div class="modal" id="previewModal" hidden>
+    <div class="modal-content">
+      <button class="modal-close" id="closeModalBtn">×</button>
+      <img id="modalImg" alt="معاينة الصورة" />
+      <div class="modal-footer">
+        <span id="modalName"></span>
+        <a id="modalDownload" class="btn primary" download>تحميل هذه الصورة</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
