@@ -29,11 +29,13 @@ const modalName = document.getElementById("modalName");
 const modalDownload = document.getElementById("modalDownload");
 const closeModalBtn = document.getElementById("closeModalBtn");
 
-let uploadedFiles = []; // { file, name, thumbUrl, processedBlob, processedUrl }
+let uploadedFiles = [];
 let logoImage = new Image();
 let logoLoaded = false;
 
-// تحميل اللوجو الافتراضي من نفس المجلد (logo.png)
+// ضمان إغلاق النافذة عند بدء التشغيل
+previewModal.hidden = true;
+
 logoImage.crossOrigin = "anonymous";
 logoImage.onload = () => {
   logoLoaded = true;
@@ -44,7 +46,6 @@ logoImage.onerror = () => {
 };
 logoImage.src = "logo.png";
 
-// تحديث قيم السلايدر
 badgeOpacityInput.addEventListener("input", () => {
   opacityVal.textContent = `${badgeOpacityInput.value}%`;
 });
@@ -55,9 +56,8 @@ scalePortraitInput.addEventListener("input", () => {
   scalePortraitVal.textContent = `${scalePortraitInput.value}%`;
 });
 
-// رفع لوجو مخصص
 logoInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
+  const file = e.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (ev) => {
@@ -72,7 +72,6 @@ logoInput.addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-// رفع الصور
 imagesInput.addEventListener("change", (e) => {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
@@ -130,8 +129,14 @@ function createCard(item) {
   item.statusEl = status;
 }
 
+function closeModal() {
+  previewModal.hidden = true;
+  modalImg.removeAttribute("src");
+}
+
 function openModal(item) {
   const targetUrl = item.processedUrl || item.origUrl;
+  if (!targetUrl) return;
   modalImg.src = targetUrl;
   modalName.textContent = item.name;
   modalDownload.href = targetUrl;
@@ -139,9 +144,17 @@ function openModal(item) {
   previewModal.hidden = false;
 }
 
-closeModalBtn.addEventListener("click", () => (previewModal.hidden = true));
+closeModalBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeModal();
+});
+
 previewModal.addEventListener("click", (e) => {
-  if (e.target === previewModal) previewModal.hidden = true;
+  if (e.target === previewModal) closeModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !previewModal.hidden) closeModal();
 });
 
 function buildOutputName(origName) {
@@ -150,7 +163,6 @@ function buildOutputName(origName) {
   return `${origName.slice(0, dot)}_hexora.jpg`;
 }
 
-// تجهيز نسخة مفرغة من اللوجو عند تفعيل إزالة الخلفية السوداء
 function getCleanLogoCanvas() {
   if (!logoLoaded) return null;
   const off = document.createElement("canvas");
@@ -164,7 +176,6 @@ function getCleanLogoCanvas() {
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2];
-      // إزالة اللون الأسود والرمادي الداكن جداً
       if (r < 28 && g < 28 && b < 28) {
         d[i + 3] = 0;
       }
@@ -174,7 +185,6 @@ function getCleanLogoCanvas() {
   return off;
 }
 
-// رسم الشارة الذكية على الصورة
 function stampImage(file, cleanLogo) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -185,10 +195,8 @@ function stampImage(file, cleanLogo) {
       canvas.height = img.naturalHeight;
       const ctx = canvas.getContext("2d");
 
-      // رسم الصورة الأصلية
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      // تحديد ما إذا كانت الصورة طولية أو عرضية
       const isPortrait = canvas.height > canvas.width;
       const scalePct = isPortrait
         ? Number(scalePortraitInput.value) / 100
@@ -212,7 +220,6 @@ function stampImage(file, cleanLogo) {
         y = margin;
       }
 
-      // رسم خلفية الشارة الدائرية
       ctx.save();
       ctx.globalAlpha = Number(badgeOpacityInput.value) / 100;
       ctx.fillStyle = "#4a4a4a";
@@ -227,7 +234,6 @@ function stampImage(file, cleanLogo) {
       ctx.closePath();
       ctx.fill();
 
-      // رسم اللوجو المرفوع
       const logoAreaW = badgeW * 0.38;
       const pad = badgeH * 0.1;
       if (cleanLogo) {
@@ -242,7 +248,6 @@ function stampImage(file, cleanLogo) {
         ctx.drawImage(cleanLogo, lx, ly, lw, lh);
       }
 
-      // الخط الفاصل الأبيض
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(2, badgeH * 0.03);
       ctx.beginPath();
@@ -250,7 +255,6 @@ function stampImage(file, cleanLogo) {
       ctx.lineTo(x + logoAreaW, y + badgeH * 0.82);
       ctx.stroke();
 
-      // النص (@Hexora Team)
       const text = badgeTextInput.value.trim() || "@Hexora Team";
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
@@ -276,7 +280,6 @@ function stampImage(file, cleanLogo) {
   });
 }
 
-// المعالجة الجماعية
 processBtn.addEventListener("click", async () => {
   if (!uploadedFiles.length) return;
 
@@ -306,8 +309,6 @@ processBtn.addEventListener("click", async () => {
     const pct = Math.round((done / total) * 100);
     progressBar.style.width = `${pct}%`;
     progressText.textContent = `${done} / ${total}`;
-
-    // إتاحة فرصة للمتصفح لتحديث الواجهة
     await new Promise((r) => setTimeout(r, 0));
   }
 
@@ -316,7 +317,6 @@ processBtn.addEventListener("click", async () => {
   statusBadge.textContent = `اكتملت معالجة ${total} صورة`;
 });
 
-// تحميل الكل كملف ZIP
 downloadZipBtn.addEventListener("click", async () => {
   const readyItems = uploadedFiles.filter((i) => i.processedBlob);
   if (!readyItems.length) return;
@@ -336,7 +336,6 @@ downloadZipBtn.addEventListener("click", async () => {
     a.click();
     URL.revokeObjectURL(a.href);
   } else {
-    // بديل في حالة عدم توفر مكتبة JSZip
     for (const item of readyItems) {
       const a = document.createElement("a");
       a.href = item.processedUrl;
@@ -350,7 +349,6 @@ downloadZipBtn.addEventListener("click", async () => {
   statusBadge.textContent = "تم تحميل الملف بنجاح";
 });
 
-// مسح القائمة
 clearBtn.addEventListener("click", () => {
   uploadedFiles.forEach((i) => {
     URL.revokeObjectURL(i.origUrl);
