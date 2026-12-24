@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hexora Batch Stamp | أداة الختم الجماعي للصور</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- مكتبة ضغط الملفات ZIP -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
@@ -23,7 +22,6 @@
   </header>
 
   <main class="layout">
-    <!-- الشريط الجانبي للإعدادات -->
     <aside class="sidebar">
       <section class="panel">
         <h2>1. إعدادات اللوجو والشارة</h2>
@@ -93,7 +91,6 @@
       </section>
     </aside>
 
-    <!-- منطقة العرض والشبكة -->
     <section class="workspace">
       <div class="empty-state" id="emptyState">
         <h3>ارفع صورك لبدء المعالجة</h3>
@@ -103,10 +100,9 @@
     </section>
   </main>
 
-  <!-- نافذة معاينة كبيرة -->
   <div class="modal" id="previewModal" hidden>
     <div class="modal-content">
-      <button class="modal-close" id="closeModalBtn">×</button>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="إغلاق">×</button>
       <img id="modalImg" alt="معاينة الصورة" />
       <div class="modal-footer">
         <span id="modalName"></span>
